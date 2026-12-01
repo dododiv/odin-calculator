@@ -92,7 +92,7 @@ function updateCalculation(input,mode){
                     newMode = 'left';
                 }
                 else if(isOperator(input)){
-                    operator = 'operator';
+                    operator = input;
                     newMode = 'operator';
                 }
                 break;
