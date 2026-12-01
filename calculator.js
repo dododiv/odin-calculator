@@ -55,6 +55,7 @@ function updateCalculation(input,mode){
             - make sure 0 cannot be leading digit
                 - idea: automatically strip leading 0s from string
             - test more input combinations
+            - add state for division by zero
             - how to refactor for legibility
                 - first check input, or check mode? decision tree?
                 - perhaps keep the switch mode statement BUT
@@ -94,6 +95,7 @@ function updateCalculation(input,mode){
                     operator = 'operator';
                     newMode = 'operator';
                 }
+                break;
 
             case 'left':
                 console.log('in function: left if');
