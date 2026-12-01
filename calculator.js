@@ -57,6 +57,9 @@ function updateCalculation(input,mode){
             - test more input combinations
             - how to refactor for legibility
                 - first check input, or check mode? decision tree?
+                - perhaps keep the switch mode statement BUT
+                    - add input==='=' and input==='Clear' for every case
+                    - this avoids the confusion of the current tree
             - LATER: add decimal point functionality
     */
     console.log(`in func mode: ${mode}`);
@@ -88,7 +91,8 @@ function updateCalculation(input,mode){
                     newMode = 'left';
                 }
                 else if(isOperator(input)){
-                    newMode = 'left';
+                    operator = 'operator';
+                    newMode = 'operator';
                 }
 
             case 'left':
