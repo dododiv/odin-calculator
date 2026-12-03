@@ -1,0 +1,7 @@
+#calculator {
+    width: 300px;
+    margin: 100px auto;
+    padding: 5px;
+    border: 1px solid black;
+    border-radius: 10%;
+}
