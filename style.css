@@ -1,7 +1,79 @@
 #calculator {
-    width: 300px;
-    margin: 100px auto;
-    padding: 5px;
+    width: 440px;
+    height: 600px;
+    margin: 0px auto;
+    padding: 10px;
     border: 1px solid black;
-    border-radius: 10%;
+}
+#buttonContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-areas:
+        "clear back div mult"
+        "dig7 dig8 dig9 minus"
+        "dig4 dig5 dig6 plus"
+        "dig1 dig2 dig3 equals"
+        "dig0 dig0 dec equals";   
+}
+
+#buttonContainer button {
+    margin: 0px auto;
+    width: 70px;
+    height: 70px;
+}
+
+#buttonDigit1 {
+    grid-area: dig1;
+}
+#buttonDigit2 {
+    grid-area: dig2;
+}
+#buttonDigit3 {
+    grid-area: dig3;
+}
+#buttonDigit4 {
+    grid-area: dig4;
+}
+#buttonDigit5 {
+    grid-area: dig5;
+}
+#buttonDigit6 {
+    grid-area: dig6;
+}
+#buttonDigit7 {
+    grid-area: dig7;
+}
+#buttonDigit8 {
+    grid-area: dig8;
+}
+#buttonDigit9 {
+    grid-area: dig9;
+}
+#buttonPlus {
+    grid-area: plus;
+}
+#buttonMinus {
+    grid-area: minus;
+}
+#buttonMult {
+    grid-area: mult;
+}
+#buttonDiv {
+    grid-area: div;
+}
+#buttonEquals {
+    grid-area: equals;
+}
+#buttonClear {
+    grid-area: clear;
+}
+#buttonBack {
+    grid-area: back;
+}
+#buttonDec {
+    grid-area: dec;
+}
+
+#display {
+    background-color : azure; 
 }
