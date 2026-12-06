@@ -1,13 +1,16 @@
 #calculator {
+    background-color: #033E3E;
     width: 440px;
-    height: 600px;
+    height: 480px;
     margin: 0px auto;
     padding: 10px;
     border: 1px solid black;
 }
 #buttonContainer {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 5px;
     grid-template-areas:
         "clear back div mult"
         "dig7 dig8 dig9 minus"
@@ -16,10 +19,29 @@
         "dig0 dig0 dec equals";   
 }
 
-#buttonContainer button {
-    margin: 0px auto;
-    width: 70px;
+button { 
+    cursor: pointer;
     height: 70px;
+} 
+
+#display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color : teal; 
+    height: 100px;
+    margin-top: 0px;
+    margin-bottom: 10px;
+}
+
+#display p {
+    font-family: "Orbitron";
+    color: whitesmoke;
+    margin: auto 0;
+    margin-right: 10px;
+    width: 100%;
+    text-align: right;
+    font-size: 32pt;
 }
 
 #buttonDigit1 {
@@ -49,6 +71,9 @@
 #buttonDigit9 {
     grid-area: dig9;
 }
+#buttonDigit0 {
+    grid-area: dig0;
+}
 #buttonPlus {
     grid-area: plus;
 }
@@ -63,6 +88,8 @@
 }
 #buttonEquals {
     grid-area: equals;
+    background-color: teal;
+    height: 100%;
 }
 #buttonClear {
     grid-area: clear;
@@ -74,6 +101,3 @@
     grid-area: dec;
 }
 
-#display {
-    background-color : azure; 
-}

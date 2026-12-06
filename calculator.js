@@ -214,11 +214,11 @@ let right = '';
 
 let mode = 'init';
 
-const display = document.getElementById('display');
+const display = document.querySelector('#display p');
 const buttonsDigit = document.getElementById('digits');
 const buttonsOperator = document.getElementById('operators');
 
-const buttons = document.querySelectorAll('.buttonContainer button');
+const buttons = document.querySelectorAll('#buttonContainer button');
 
 for (const button of buttons){
     button.addEventListener('click', () => {
