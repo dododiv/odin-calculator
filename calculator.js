@@ -1,3 +1,7 @@
+/*
+    Calculator logic
+*/
+
 function add(a,b){
     return a+b;
 }
@@ -31,13 +35,21 @@ function operate(a,b,operator){
     return result;
 }
 
+function isDigit(input) {
+    return ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].includes(input);
+}
+
+function isOperator(input) {
+    return ['+', '-', '*', '/'].includes(input);
+}
+
 function stripLeadingZeros(numStr){
     // hack to remove leading zeros, e.g.
     // "00804" -> "804"
     return Number(numStr).toString();
 }
 
-function updateCalculation(input,state){
+function updateCalculation(input){
     /* 
         Updates the string later shown on calculator screen
         Returns new update "state" to be used for later inputs
@@ -73,12 +85,13 @@ function updateCalculation(input,state){
                     - this avoids the confusion of the current tree
             - LATER: add decimal point functionality
     */
-    console.log(`in func mode: ${state}`);
+    
 
     let newState = '';
+    let newCalculator = {};
+    let {state, left, operator, right} = calculator;
     switch (state) {
         case 'init':
-            console.log('in function: init if');
             if(isDigit(input)){
                 left = input;
                 newState = 'left';
@@ -98,8 +111,7 @@ function updateCalculation(input,state){
 
         case 'result':
             if(isDigit(input)){
-                left = input;
-                newState = 'left';
+                newState = 'result';
             }
             else if(isOperator(input)){
                 operator = input;
@@ -112,13 +124,29 @@ function updateCalculation(input,state){
                 left = '0' + input;
                 newState = 'leftDec';
             }
+            break;
+
+
+        case 'resultDec':
+            if(isDigit(input)){
+                newState = 'resultDec';
+            }
+            else if(isOperator(input)){
+                operator = input;
+                newState = 'operator';
+            }
+            else if(input==='=') {
+                newState = 'result';
+            }
+            else if(input==='.') {
+                newState = 'resultDec';
+            }
 
             break;
 
         case 'left':
-            console.log('in function: left if');
             if(isDigit(input)){
-                left = left + input;
+                left = stripLeadingZeros(left + input);
                 newState = 'left';
             }   
             else if (isOperator(input)) {
@@ -154,7 +182,6 @@ function updateCalculation(input,state){
             break;            
 
         case 'operator':
-            console.log('in function: operator if');
             if(isDigit(input)){
                 right = input;
                 newState = 'right';
@@ -175,14 +202,16 @@ function updateCalculation(input,state){
         case 'right':
             console.log('in function: right if');
             if(isDigit(input)){
-                right = right + input;
+                right = stripLeadingZeros(right + input);
                 newState = 'right';
             }   
             else if (isOperator(input)) {
                 newState = 'right';
             } 
             else if(input==='=') {
-                newState = calculatorEquals(newState);
+                ({state, left, operator, right} = calculatorEquals());
+                newState = state;
+                console.log(right);
             }
             else if(input==='.') {
                 right = right + input;
@@ -199,7 +228,8 @@ function updateCalculation(input,state){
                 newState = 'right';
             } 
             else if(input==='=') {
-                newState = calculatorEquals(newState);
+                ({state, left, operator, right} = calculatorEquals());
+                newState = state;
             }
             else if(input==='.') {
                 newState = 'rightDec';
@@ -213,69 +243,90 @@ function updateCalculation(input,state){
 
     }
 
-    return newState;
+    return {state: newState, left, operator, right};
 }
 
+function isModified(newCalculator,oldCalculator){
+    let isModifiedFlag = false;
+    for(const [key, value] of Object.entries(newCalculator)){
+        if(value !== oldCalculator[key]){
+            console.log('is modified');
+            isModifiedFlag = true;
+        }
+    }
+    return isModifiedFlag;
+}
+
+/*
+    Special operations
+*/
+
 function calculatorEquals() {
-    if (operator == '/' && right === '0') {
+    let {state, left, operator, right} = calculator;
+    if (operator === '/' && right === '0') {
         alert('div by zero!');
         clearCalculation();
-        newState = 'init';
+        state = 'init';
     }
     else {
+        console.log('doing calculation');
         left = operate(Number(left), Number(right), operator);
         operator = '';
         right = '';
-        newState = 'result';
+        if(Number.isInteger(left)){
+            state = 'result';
+        } else {
+            state = 'resultDec';
+        }
     }
-    return newState;
-}
-
-function isDigit(input) {
-    return ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].includes(input);
-}
-
-function isOperator(input) {
-    return ['+', '-', '*', '/'].includes(input);
-}
-
-function updateDisplay(left,operator,right){
-    return display.innerText=left+operator+right;
+    console.log({state, left, operator, right});
+    return {state, left, operator, right};
 }
 
 function clearCalculation(){
-    left = '';
-    operator = '';
-    right = '';
+    calculator.state = 'init';
+    calculator.left = '';
+    calculator.operator = '';
+    calculator.right = '';
 }
 
 function undo(){
-    if (stateLog.length>1){
-        console.log(`inside undo(), stateLog.length>1`);
-        console.log(`stateLog.length: ${stateLog.length}`);
-        stateLog = stateLog.slice(0,-1);
-        console.log(`stateLog.length after slice: ${stateLog.length}`);
-        prevState = stateLog.at(-1);
-        state = prevState.state;
-        left = prevState.left;
-        operator = prevState.operator;
-        right = prevState.right;
+    if (calculatorLog.length>1){
+        calculatorLog = calculatorLog.slice(0,-1);
+        calculator = {...calculatorLog.at(-1)};
     }
 }
 
-let left = '';
-let operator = ''; 
-let right = '';
+/*
+    Visual display
+*/
 
-let state = 'init';
+function updateDisplay(){
 
-let stateLog = [{
-    state,
-    left,
-    operator ,
-    right,
-    },
-];
+    let truncDec = 4;
+    console.log(`in update func ${calculator.state}`);
+    if (calculator.state==='resultDec'){
+        console.log('inhere');
+        calculator.left = Number(calculator.left).toPrecision(truncDec);
+    }
+    
+    return display.innerText = calculator.left +
+    calculator.operator +
+    calculator.right;
+}
+
+/*
+    Initial state
+*/
+
+let calculator = {
+    state : 'init',
+    left : '',
+    operator : '',
+    right : '',
+};
+
+let calculatorLog = [calculator];
 
 const display = document.querySelector('#display p');
 const buttonsDigit = document.getElementById('digits');
@@ -284,38 +335,32 @@ const buttonsOperator = document.getElementById('operators');
 const buttons = document.querySelectorAll('#button-container button:not(#button-undo):not(#button-clear)');
 const buttonUndo = document.querySelector('#button-undo');
 const buttonClear = document.querySelector('#button-clear');
-
+console.log(`state ${calculator.state}`);
+console.log(`left ${calculator.left}`);
+console.log(`operator ${calculator.operator}`);
+console.log(`right ${calculator.right}`);
 for (const button of buttons){
     button.addEventListener('click', () => {
-        //console.log(`mode before updateCalculation ${state}`);
-        state = updateCalculation(button.innerText,state);
-        stateLog.push({
-            state,
-            left,
-            operator,
-            right
-        });
-        //console.log(`state log BEGIN`);
-        //console.log(stateLog);
-        //console.log(`state log END`)
-        //console.log(`mode after updateCalculation ${state}`);
-        updateDisplay(left,operator,right);
+        let newCalculator = {...updateCalculation(button.innerText)}
+        if(isModified(newCalculator,calculator)){
+            // This handles leading zeros
+            // The update function just strips them
+            // Perform no state update so that undo() only
+            // undoes the steps before the spurious zeros
+            calculator = newCalculator;
+            calculatorLog.push({...calculator});
+        }
+        updateDisplay();
     });
 }
 
 buttonUndo.addEventListener('click', () => {
-    undo();
-    updateDisplay(left,operator,right);
+    undo(); // walks back one step in calculatorLog
+    updateDisplay();
 });
 
 buttonClear.addEventListener('click', () => {
     clearCalculation();
-    newState = 'init';
-    stateLog.push({
-            state: newState,
-            left,
-            operator,
-            right
-        });
-    updateDisplay(left,operator,right);
+    calculatorLog.push({...calculator});
+    updateDisplay();
 });
