@@ -37,12 +37,12 @@ function stripLeadingZeros(numStr){
     return Number(numStr).toString();
 }
 
-function updateCalculation(input,mode){
+function updateCalculation(input,state){
     /* 
         Updates the string later shown on calculator screen
-        Returns new update "mode" to be used for later inputs
+        Returns new update "state" to be used for later inputs
 
-        Modes: 
+        States: 
         - Init mode: ignore operator, remain in init,
         react to digit, switch to left
         - Result mode: after equal is pressed from right mode,
@@ -56,6 +56,7 @@ function updateCalculation(input,mode){
         and switch to right mode
         - Right mode: ignore all operator input,
         when digit is entered, add digit to right variable
+        - leftDec, rightDec: left or right 
 
     */
 
@@ -72,81 +73,102 @@ function updateCalculation(input,mode){
                     - this avoids the confusion of the current tree
             - LATER: add decimal point functionality
     */
-    console.log(`in func mode: ${mode}`);
+    console.log(`in func mode: ${state}`);
 
-    let newMode = '';
-    switch (mode) {
+    let newState = '';
+    switch (state) {
         case 'init':
             console.log('in function: init if');
             if(isDigit(input)){
                 left = input;
-                newMode = 'left';
+                newState = 'left';
             }   
             else if (isOperator(input)) {
-                newMode = 'left';
+                newState = 'left';
             } 
-            else if(input=='=') {
-                newMode = 'left';
+            else if(input==='=') {
+                newState = 'left';
             }
-            else if(input=='Clear') {
-                clearCalculation();
-                newMode = 'init';
+            else if(input==='.') {
+                left = '0' + input;
+                newState = 'leftDec';
             }
+
             break;
 
         case 'result':
             if(isDigit(input)){
                 left = input;
-                newMode = 'left';
+                newState = 'left';
             }
             else if(isOperator(input)){
                 operator = input;
-                newMode = 'operator';
+                newState = 'operator';
             }
-            else if(input=='=') {
-                newMode = 'result';
+            else if(input==='=') {
+                newState = 'result';
             }
-            else if(input=='Clear') {
-                clearCalculation();
-                newMode = 'init';
+            else if(input==='.') {
+                left = '0' + input;
+                newState = 'leftDec';
             }
+
             break;
 
         case 'left':
             console.log('in function: left if');
             if(isDigit(input)){
                 left = left + input;
-                newMode = 'left';
+                newState = 'left';
             }   
             else if (isOperator(input)) {
                 operator = input;
-                newMode = 'operator';
+                newState = 'operator';
             } 
-            else if(input=='=') {
-                newMode = 'left';
+            else if(input==='=') {
+                newState = 'left';
             }
-            else if(input=='Clear') {
-                clearCalculation();
-                newMode = 'init';
+            else if(input==='.'){
+                left = left + input;
+                newState = 'leftDec';
             }
+
             break;
+
+        case 'leftDec':
+            if(isDigit(input)){
+                left = left + input;
+                newState = 'leftDec';
+            }   
+            else if (isOperator(input)) {
+                operator = input;
+                newState = 'operator';
+            } 
+            else if(input==='=') {
+                newState = 'leftDec';
+            }
+            else if(input==='.'){
+                newState = 'leftDec';
+            }
+
+            break;            
 
         case 'operator':
             console.log('in function: operator if');
             if(isDigit(input)){
                 right = input;
-                newMode = 'right';
+                newState = 'right';
             }   
             else if (isOperator(input)) {
                 operator = input;
-                newMode = 'operator';
+                newState = 'operator';
             }
-            else if(input=='=') {
-                newMode = 'operator';
+            else if(input==='=') {
+                newState = 'operator';
             }
-            else if(input=='Clear') {
-                clearCalculation();
-                newMode = 'init';
+            else if(input==='.') {
+                right = '0' + input;
+                newState = 'rightDec';
             }
             break;
 
@@ -154,31 +176,36 @@ function updateCalculation(input,mode){
             console.log('in function: right if');
             if(isDigit(input)){
                 right = right + input;
-                newMode = 'right';
+                newState = 'right';
             }   
             else if (isOperator(input)) {
-                newMode = 'right';
+                newState = 'right';
             } 
-            else if(input=='=') {
-                console.log(`div caught. operator is ${operator}`);
-                console.log(`div caught. right is ${right}`);
-                if(operator=='/' && right==='0'){
-                    alert('nope');
-                    clearCalculation();
-                    newMode = 'init';
-                } 
-                else {
-                    left = operate(Number(left),Number(right),operator);
-                    operator = '';
-                    right = '';
-                    newMode = 'result';
-                }
+            else if(input==='=') {
+                newState = calculatorEquals(newState);
             }
-            else if(input=='Clear') {
-                clearCalculation();
-                newMode = 'init';
+            else if(input==='.') {
+                right = right + input;
+                newState = 'rightDec';
             }
             break;
+
+        case 'rightDec':
+            if(isDigit(input)){
+                right = right + input;
+                newState = 'rightDec';
+            }   
+            else if (isOperator(input)) {
+                newState = 'right';
+            } 
+            else if(input==='=') {
+                newState = calculatorEquals(newState);
+            }
+            else if(input==='.') {
+                newState = 'rightDec';
+            }
+            break;
+
 
         default:
             console.log('invalid mode/debug!');
@@ -186,7 +213,22 @@ function updateCalculation(input,mode){
 
     }
 
-    return newMode;
+    return newState;
+}
+
+function calculatorEquals() {
+    if (operator == '/' && right === '0') {
+        alert('div by zero!');
+        clearCalculation();
+        newState = 'init';
+    }
+    else {
+        left = operate(Number(left), Number(right), operator);
+        operator = '';
+        right = '';
+        newState = 'result';
+    }
+    return newState;
 }
 
 function isDigit(input) {
@@ -202,45 +244,78 @@ function updateDisplay(left,operator,right){
 }
 
 function clearCalculation(){
-    console.log('here!!');
     left = '';
     operator = '';
     right = '';
+}
+
+function undo(){
+    if (stateLog.length>1){
+        console.log(`inside undo(), stateLog.length>1`);
+        console.log(`stateLog.length: ${stateLog.length}`);
+        stateLog = stateLog.slice(0,-1);
+        console.log(`stateLog.length after slice: ${stateLog.length}`);
+        prevState = stateLog.at(-1);
+        state = prevState.state;
+        left = prevState.left;
+        operator = prevState.operator;
+        right = prevState.right;
+    }
 }
 
 let left = '';
 let operator = ''; 
 let right = '';
 
-let mode = 'init';
+let state = 'init';
+
+let stateLog = [{
+    state,
+    left,
+    operator ,
+    right,
+    },
+];
 
 const display = document.querySelector('#display p');
 const buttonsDigit = document.getElementById('digits');
 const buttonsOperator = document.getElementById('operators');
 
-const buttons = document.querySelectorAll('#buttonContainer button');
+const buttons = document.querySelectorAll('#button-container button:not(#button-undo):not(#button-clear)');
+const buttonUndo = document.querySelector('#button-undo');
+const buttonClear = document.querySelector('#button-clear');
 
 for (const button of buttons){
     button.addEventListener('click', () => {
-        console.log(`mode before updateCalculation ${mode}`);
-        mode = updateCalculation(button.innerText,mode);
-        console.log(`mode after updateCalculation ${mode}`);
-        console.log(left+operator+right);
+        //console.log(`mode before updateCalculation ${state}`);
+        state = updateCalculation(button.innerText,state);
+        stateLog.push({
+            state,
+            left,
+            operator,
+            right
+        });
+        //console.log(`state log BEGIN`);
+        //console.log(stateLog);
+        //console.log(`state log END`)
+        //console.log(`mode after updateCalculation ${state}`);
         updateDisplay(left,operator,right);
     });
-/*     button.addEventListener('click', ()=>alert(button.innerText));
- */}
+}
 
-/* for (const button of buttonsDigit.getElementsByTagName('button')){
-    console.log(button);
-    button.addEventListener('click',()=>{
-        mode = updateCalculation(button.innerText,mode);
-    });
-} */
-/* 
-for (const button of buttonsOperator.getElementsByTagName('button')){
-    console.log(button);
-    button.addEventListener('click',()=>{
-        mode = updateCalculation(button.innerText,mode);
-    }
-} */
+buttonUndo.addEventListener('click', () => {
+    undo();
+    updateDisplay(left,operator,right);
+});
+
+buttonClear.addEventListener('click', () => {
+    clearCalculation();
+    newState = 'init';
+    stateLog.push({
+            state: newState,
+            left,
+            operator,
+            right
+        });
+    updateDisplay(left,operator,right);
+});

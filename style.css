@@ -4,9 +4,10 @@
     height: 480px;
     margin: 0px auto;
     padding: 10px;
-    border: 1px solid black;
+    border: 0px solid black;
 }
-#buttonContainer {
+
+#button-container {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: repeat(5, 1fr);
@@ -20,6 +21,8 @@
 }
 
 button { 
+    font-family: "Orbitron", sans-serif;
+    font-size: 16pt;
     cursor: pointer;
     height: 70px;
 } 
@@ -35,7 +38,7 @@ button {
 }
 
 #display p {
-    font-family: "Orbitron";
+    font-family: "Orbitron",sans-serif;
     color: whitesmoke;
     margin: auto 0;
     margin-right: 10px;
@@ -44,60 +47,60 @@ button {
     font-size: 32pt;
 }
 
-#buttonDigit1 {
+#button-digit1 {
     grid-area: dig1;
 }
-#buttonDigit2 {
+#button-digit2 {
     grid-area: dig2;
 }
-#buttonDigit3 {
+#button-digit3 {
     grid-area: dig3;
 }
-#buttonDigit4 {
+#button-digit4 {
     grid-area: dig4;
 }
-#buttonDigit5 {
+#button-digit5 {
     grid-area: dig5;
 }
-#buttonDigit6 {
+#button-digit6 {
     grid-area: dig6;
 }
-#buttonDigit7 {
+#button-digit7 {
     grid-area: dig7;
 }
-#buttonDigit8 {
+#button-digit8 {
     grid-area: dig8;
 }
-#buttonDigit9 {
+#button-digit9 {
     grid-area: dig9;
 }
-#buttonDigit0 {
+#button-digit0 {
     grid-area: dig0;
 }
-#buttonPlus {
+#button-plus {
     grid-area: plus;
 }
-#buttonMinus {
+#button-minus {
     grid-area: minus;
 }
-#buttonMult {
+#button-mult {
     grid-area: mult;
 }
-#buttonDiv {
+#button-div {
     grid-area: div;
 }
-#buttonEquals {
+#button-equals {
     grid-area: equals;
     background-color: teal;
     height: 100%;
 }
-#buttonClear {
+#button-clear {
     grid-area: clear;
 }
-#buttonBack {
+#button-undo {
     grid-area: back;
 }
-#buttonDec {
+#button-dec {
     grid-area: dec;
 }
 
