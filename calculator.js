@@ -1,33 +1,25 @@
+import { MultisignThree } from "./pleccative.js";
+
 /*
     Calculator logic
 */
 
-function add(a,b){
-    return a+b;
-}
-function subtract(a,b){
-    return a-b;
-}
-function multiply(a,b){
-    return a*b;
-}
-function divide(a,b){
-    return a/b;
-}
-
 function operate(a,b,operator){
     switch (operator) {
         case "+":
-            result = add(a,b);
+            result = a.add(b);
             break;
         case "-":
-            result = subtract(a,b);
+            result = a.add(new MultisignThree(b,2));
+            break;
+        case "|":
+            result = a.add(new MultisignThree(b,3));
             break;
         case "*":
-            result = multiply(a,b);
+            result = a.mul(b);
             break;
         case "/":
-            result = divide(a,b);
+            result = a.mul(b.inverse());
             break;
         default:
             break;
@@ -40,7 +32,7 @@ function isDigit(input) {
 }
 
 function isOperator(input) {
-    return ['+', '-', '*', '/'].includes(input);
+    return ['+', '-', ',', '*', '/'].includes(input);
 }
 
 function stripLeadingZeros(numStr){
@@ -256,6 +248,43 @@ function isModified(newCalculator,oldCalculator){
     }
     return isModifiedFlag;
 }
+
+/*
+    String to MultisignThree conversion
+*/
+
+function stringToCalculation(str){
+    // Look for operator starting from the right
+    const operatorChars = ['+','-','|','*','/'];
+    const indexList = operatorChars.map(char => {
+        str.lastIndexOf(char);
+    });
+    const operatorInd = Math.max(indexList);
+    const operator = str[operatorInd];
+    // Right number
+    const rightNum = MultisignThree(Number(str.slice(operatorInd)),1);
+    // Left number 
+    let leftStr = str.slice(0,operatorInd);
+    let leftNum;
+    if (!operatorChars.includes(leftStr[0])){
+        leftNum = MultisignThree(Number(leftStr),1);
+    } else {
+        const leftMag = Number(str.slice(1,operatorInd));
+        switch (leftStr[0]) {
+            case '-':
+                leftNum = MultisignThree(leftMag,2);
+                break;
+            case '|':
+                leftNum = MultisignThree(leftMag,3);
+                break;
+            default:
+                console.log('String to MultisignThree conversion failed');
+                break;
+        }
+    }
+    return {a: leftNum, b: rightNum, operator: operator};
+}
+
 
 /*
     Special operations

@@ -1,4 +1,4 @@
-class MultisignThree {
+export class MultisignThree {
 
     constructor(mag, sign) {
         this.mag = mag;
@@ -48,8 +48,13 @@ class MultisignThree {
             newSign
         );
     }
-}
 
-const a = new MultisignThree(1,3);
-const b = new MultisignThree(0.5,1);
-console.log(a.add(b));
+    inverse(){
+        let newMag = 1.0/this.mag;
+        let newSign = 1 + ((1-this.sign)%3);
+        return new MultisignThree(
+            newMag,
+            newSign
+        );
+    }
+}
