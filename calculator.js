@@ -5,15 +5,21 @@ import { MultisignThree } from "./pleccative.js";
 */
 
 function operate(a,b,operator){
+    console.log(`in operate. operator: ${operator}`);
+    console.log(`in operate. a.mag: ${a.mag} a.sign: ${a.sign}`);
+    console.log(`in operate. b.mag: ${b.mag} b.sign: ${b.sign}`)
+    let result;
     switch (operator) {
         case "+":
             result = a.add(b);
             break;
         case "-":
-            result = a.add(new MultisignThree(b,2));
+            console.log(`in operate. case -`);
+            result = a.add(new MultisignThree(b.mag,2));
             break;
         case "|":
-            result = a.add(new MultisignThree(b,3));
+            console.log(`in operate. case |`);
+            result = a.add(new MultisignThree(b.mag,3));
             break;
         case "*":
             result = a.mul(b);
@@ -24,6 +30,8 @@ function operate(a,b,operator){
         default:
             break;
     }
+    console.log(`in operate. result.mag: ${result.mag} result.sign: ${result.sign}`)
+
     return result;
 }
 
@@ -32,7 +40,7 @@ function isDigit(input) {
 }
 
 function isOperator(input) {
-    return ['+', '-', ',', '*', '/'].includes(input);
+    return ['+', '-', '|', '*', '/'].includes(input);
 }
 
 function stripLeadingZeros(numStr){
@@ -192,7 +200,6 @@ function updateCalculation(input){
             break;
 
         case 'right':
-            console.log('in function: right if');
             if(isDigit(input)){
                 right = stripLeadingZeros(right + input);
                 newState = 'right';
@@ -203,7 +210,6 @@ function updateCalculation(input){
             else if(input==='=') {
                 ({state, left, operator, right} = calculatorEquals());
                 newState = state;
-                console.log(right);
             }
             else if(input==='.') {
                 right = right + input;
@@ -242,7 +248,6 @@ function isModified(newCalculator,oldCalculator){
     let isModifiedFlag = false;
     for(const [key, value] of Object.entries(newCalculator)){
         if(value !== oldCalculator[key]){
-            console.log('is modified');
             isModifiedFlag = true;
         }
     }
@@ -255,36 +260,105 @@ function isModified(newCalculator,oldCalculator){
 
 function stringToCalculation(str){
     // Look for operator starting from the right
+    console.log(`in stringToCalculation str:${str}`);
     const operatorChars = ['+','-','|','*','/'];
-    const indexList = operatorChars.map(char => {
-        str.lastIndexOf(char);
-    });
-    const operatorInd = Math.max(indexList);
+    const indexList = operatorChars.map(char => str.lastIndexOf(char));
+    const operatorInd = Math.max(...indexList);
     const operator = str[operatorInd];
     // Right number
-    const rightNum = MultisignThree(Number(str.slice(operatorInd)),1);
+    const rightNum = new MultisignThree(Number(str.slice(operatorInd+1)),1);
+    console.log(`in stringToCalculation. rightNum.mag: ${rightNum.mag} rightNum.sign: ${rightNum.sign}`);
     // Left number 
     let leftStr = str.slice(0,operatorInd);
     let leftNum;
-    if (!operatorChars.includes(leftStr[0])){
-        leftNum = MultisignThree(Number(leftStr),1);
+    if (!['-','|'].includes(leftStr[0])){
+        leftNum = new MultisignThree(Number(leftStr),1);
     } else {
         const leftMag = Number(str.slice(1,operatorInd));
         switch (leftStr[0]) {
             case '-':
-                leftNum = MultisignThree(leftMag,2);
+                leftNum = new MultisignThree(leftMag,2);
                 break;
             case '|':
-                leftNum = MultisignThree(leftMag,3);
+                leftNum = new MultisignThree(leftMag,3);
                 break;
             default:
                 console.log('String to MultisignThree conversion failed');
                 break;
         }
     }
-    return {a: leftNum, b: rightNum, operator: operator};
+    console.log(`in stringToCalculation. leftNum.mag: ${leftNum.mag} leftNum.sign: ${leftNum.sign}`);
+    return {a: leftNum, b: rightNum, op: operator};
 }
 
+function resultToStr(num){
+    let resultStr;
+    console.log(`in resultToStr`);
+    console.log(`magnitude ${num.mag}`);
+    console.log(`sign ${num.sign}`);
+    switch (num.sign){
+        case 1:
+            resultStr = String(num.mag);
+            break;
+        case 2:
+            resultStr = "-"+String(num.mag);
+            break;
+        case 3:
+            resultStr = "|"+String(num.mag);
+            break;
+        default:
+            console.log('result to string conversion failed');
+            break;
+    }
+    console.log(`result str ${resultStr}`);
+    return resultStr;
+}
+
+function getNumStrFromLeftStr(leftStr){
+    let numStr;
+    if (!['-','|'].includes(leftStr[0])){
+            numStr = leftStr;
+    } 
+    else {
+            numStr = leftStr.slice(1);
+    }    
+    return numStr;
+};
+
+function strToMultisignThree(str){
+    let num;
+    if (!['-','|'].includes(str[0])){
+            num = new MultisignThree(Number(str),'1');
+    } 
+    else {
+        let mag = Number(str.slice(1));
+        switch (str[0]) {
+            case '-':
+                num = new MultisignThree(mag,'2');
+                break;
+            case '|':
+                num = new MultisignThree(mag, '3');
+                break;
+            default:
+                break;
+        }
+    }    
+    return num
+}
+
+function multisignThreeToStr(num){
+    let str = String(num.mag);
+    switch (num.sign) {
+        case 2:
+            str = '-'+str;
+            break;
+        case 3:
+            str = '|'+str;
+        default:
+            break;
+    }
+    return str;
+}
 
 /*
     Special operations
@@ -292,22 +366,24 @@ function stringToCalculation(str){
 
 function calculatorEquals() {
     let {state, left, operator, right} = calculator;
-    if (operator === '/' && right === '0') {
+    let {a, b, op} = {...stringToCalculation(left+operator+right)};
+    if (op === '/' && b.mag === 0) {
         alert('div by zero!');
         clearCalculation();
         state = 'init';
     }
     else {
         console.log('doing calculation');
-        left = operate(Number(left), Number(right), operator);
+        left = resultToStr(operate(a, b, op));
         operator = '';
         right = '';
-        if(Number.isInteger(left)){
+        if(Number.isInteger(strToMultisignThree(left).mag)){
             state = 'result';
         } else {
             state = 'resultDec';
         }
     }
+    console.log('calculatorEquals log:')
     console.log({state, left, operator, right});
     return {state, left, operator, right};
 }
@@ -333,9 +409,7 @@ function undo(){
 function updateDisplay(){
 
     let truncDec = 4;
-    console.log(`in update func ${calculator.state}`);
     if (calculator.state==='resultDec'){
-        console.log('inhere');
         calculator.left = Number(calculator.left).toPrecision(truncDec);
     }
     
@@ -364,10 +438,7 @@ const buttonsOperator = document.getElementById('operators');
 const buttons = document.querySelectorAll('#button-container button:not(#button-undo):not(#button-clear)');
 const buttonUndo = document.querySelector('#button-undo');
 const buttonClear = document.querySelector('#button-clear');
-console.log(`state ${calculator.state}`);
-console.log(`left ${calculator.left}`);
-console.log(`operator ${calculator.operator}`);
-console.log(`right ${calculator.right}`);
+
 for (const button of buttons){
     button.addEventListener('click', () => {
         let newCalculator = {...updateCalculation(button.innerText)}

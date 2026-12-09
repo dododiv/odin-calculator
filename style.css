@@ -16,8 +16,8 @@
         "clear back div mult"
         "dig7 dig8 dig9 minus"
         "dig4 dig5 dig6 plus"
-        "dig1 dig2 dig3 equals"
-        "dig0 dig0 dec equals";   
+        "dig1 dig2 dig3 pleccative"
+        "dig0 dec equals equals";   
 }
 
 button { 
@@ -83,6 +83,10 @@ button {
 }
 #button-minus {
     grid-area: minus;
+}
+#button-pleccative {
+    grid-area: pleccative;
+    background-color: #FFD700;
 }
 #button-mult {
     grid-area: mult;
