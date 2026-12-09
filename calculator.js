@@ -297,6 +297,9 @@ function resultToStr(num){
     console.log(`magnitude ${num.mag}`);
     console.log(`sign ${num.sign}`);
     switch (num.sign){
+        case 0:
+            resultStr = '0';
+            break;
         case 1:
             resultStr = String(num.mag);
             break;
@@ -313,17 +316,6 @@ function resultToStr(num){
     console.log(`result str ${resultStr}`);
     return resultStr;
 }
-
-function getNumStrFromLeftStr(leftStr){
-    let numStr;
-    if (!['-','|'].includes(leftStr[0])){
-            numStr = leftStr;
-    } 
-    else {
-            numStr = leftStr.slice(1);
-    }    
-    return numStr;
-};
 
 function strToMultisignThree(str){
     let num;
@@ -407,12 +399,16 @@ function undo(){
 */
 
 function updateDisplay(){
-
+    console.log(`in updateDisplay()`)
     let truncDec = 4;
     if (calculator.state==='resultDec'){
-        calculator.left = Number(calculator.left).toPrecision(truncDec);
+        // extract number from signed result
+        let num = strToMultisignThree(calculator.left);
+        let magTrunc = Number(num.mag.toPrecision(truncDec)) // limit to significant digits and removing trailing zeros
+        calculator.left = multisignThreeToStr(new MultisignThree(magTrunc,Number(num.sign)));
+        
     }
-    
+    console.log(`in updateDisplay(), calculator.left:${calculator.left}`);
     return display.innerText = calculator.left +
     calculator.operator +
     calculator.right;
